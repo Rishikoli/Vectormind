@@ -3,8 +3,16 @@
     "session_id": "s1",
     "query": "Orbital stability of binary star systems",
     "assumptions": [
-      { "id": "a1", "text": "Newtonian gravity applies", "category": "Physics" },
-      { "id": "a2", "text": "Circular orbits for primaries", "category": "Mathematics" }
+      {
+        "id": "a1",
+        "text": "Newtonian gravity applies",
+        "category": "Physics"
+      },
+      {
+        "id": "a2",
+        "text": "Circular orbits for primaries",
+        "category": "Mathematics"
+      }
     ],
     "final_answer": "Planetary orbits are stable within the critical radius $r_c$..."
   },
@@ -12,8 +20,16 @@
     "session_id": "s2",
     "query": "Quantum decoherence in superconducting qubits",
     "assumptions": [
-      { "id": "a1", "text": "Newtonian gravity applies", "category": "Physics" },
-      { "id": "a3", "text": "Weak coupling to environment", "category": "Quantum" }
+      {
+        "id": "a1",
+        "text": "Newtonian gravity applies",
+        "category": "Physics"
+      },
+      {
+        "id": "a3",
+        "text": "Weak coupling to environment",
+        "category": "Quantum"
+      }
     ],
     "final_answer": "Decoherence time $T_2$ is limited by flux noise..."
   },
@@ -21,8 +37,16 @@
     "session_id": "s3",
     "query": "Schwarzschild radius of a solar mass star",
     "assumptions": [
-      { "id": "a1", "text": "Newtonian gravity applies", "category": "Physics" },
-      { "id": "a4", "text": "General Relativity corrections", "category": "Physics" }
+      {
+        "id": "a1",
+        "text": "Newtonian gravity applies",
+        "category": "Physics"
+      },
+      {
+        "id": "a4",
+        "text": "General Relativity corrections",
+        "category": "Physics"
+      }
     ],
     "final_answer": "$r_s = \\frac{2GM}{c^2} \\approx 3km$"
   },
@@ -30,8 +54,16 @@
     "session_id": "s4",
     "query": "CRISPR-Cas9 gene editing precision in eukaryotic cells",
     "assumptions": [
-      { "id": "a5", "text": "High guide RNA specificity", "category": "Biology" },
-      { "id": "a6", "text": "Minimal off-target effects", "category": "Biology" }
+      {
+        "id": "a5",
+        "text": "High guide RNA specificity",
+        "category": "Biology"
+      },
+      {
+        "id": "a6",
+        "text": "Minimal off-target effects",
+        "category": "Biology"
+      }
     ],
     "final_answer": "Precision is optimized by using high-fidelity Cas9 variants..."
   },
@@ -39,9 +71,117 @@
     "session_id": "s5",
     "query": "Dark matter distribution in galactic halos",
     "assumptions": [
-      { "id": "a1", "text": "Newtonian gravity applies", "category": "Physics" },
-      { "id": "a7", "text": "NFW profile for dark matter", "category": "Physics" }
+      {
+        "id": "a1",
+        "text": "Newtonian gravity applies",
+        "category": "Physics"
+      },
+      {
+        "id": "a7",
+        "text": "NFW profile for dark matter",
+        "category": "Physics"
+      }
     ],
     "final_answer": "The density profile follows $\rho(r) = \frac{\rho_0}{\frac{r}{R_s}(1+\frac{r}{R_s})^2}$"
+  },
+  {
+    "session_id": "6b1a6a6c-2201-4b49-a78d-f8d2919f172d",
+    "query": "orbital stability of stars",
+    "assumptions": [
+      {
+        "id": "A1",
+        "text": "Newtonian gravitational mechanics apply",
+        "category": "Physics",
+        "impact": "High"
+      }
+    ],
+    "reasoning_chain": [
+      {
+        "step_number": 1,
+        "content": "Calculate initial parameters",
+        "based_on_assumptions": [
+          "A1"
+        ]
+      }
+    ],
+    "verification": {
+      "status": "Valid",
+      "issues": [],
+      "confidence_score": 0.9,
+      "trust_index": "High"
+    },
+    "refinement_feedback": "Analysis complete. Logic verified.",
+    "final_answer": "Final answer could not be generated.",
+    "citations": [
+      {
+        "title": "Orbital stability vs. scattering in the cubic-quintic Schrodinger equation",
+        "source_url": "http://arxiv.org/abs/2002.05431v3",
+        "relevance": "ArXiv Grounding",
+        "snippet": "We consider the cubic-quintic nonlinear Schr{\u00f6}dinger equation in space dimension up to three. The cubic nonlinearity is thereby focusing while the quintic one is defocusing, ensuring global well-pose..."
+      },
+      {
+        "title": "Massive stars with Pollux on LUVOIR",
+        "source_url": "http://arxiv.org/abs/1811.05264v1",
+        "relevance": "ArXiv Grounding",
+        "snippet": "Many open questions remain about massive stars, for example about their evolution, their wind, and their maximum mass at formation. These issues could be ideally adressed by the Pollux UV spectropolar..."
+      },
+      {
+        "title": "Nonradial stability of expanding Goldreich-Weber stars",
+        "source_url": "http://arxiv.org/abs/2212.11420v2",
+        "relevance": "ArXiv Grounding",
+        "snippet": "Goldreich-Weber solutions constitute a finite-parameter of expanding and collapsing solutions to the mass-critical Euler-Poisson system. Two subclasses of this family correspond to compactly supported..."
+      }
+    ],
+    "raw_llm_comparison": "Standard answer for 'orbital stability of stars': Yes, binary stars have stable planetary orbits if the planet is close enough to one star or far enough from both."
+  },
+  {
+    "session_id": "3a409735-ac5b-4459-aa0c-b78ae04744a0",
+    "query": "oribtal stability of work",
+    "assumptions": [
+      {
+        "id": "A1",
+        "text": "Newtonian gravitational mechanics apply",
+        "category": "Physics",
+        "impact": "High"
+      }
+    ],
+    "reasoning_chain": [
+      {
+        "step_number": 1,
+        "content": "Calculate initial parameters",
+        "based_on_assumptions": [
+          "A1"
+        ]
+      }
+    ],
+    "verification": {
+      "status": "Valid",
+      "issues": [],
+      "confidence_score": 0.9,
+      "trust_index": "High"
+    },
+    "refinement_feedback": "Analysis complete. Logic verified.",
+    "final_answer": "Final answer could not be generated.",
+    "citations": [
+      {
+        "title": "SAILing CAVs: Speed-Adaptive Infrastructure-Linked Connected and Automated Vehicles",
+        "source_url": "http://arxiv.org/abs/2310.06931v1",
+        "relevance": "ArXiv Grounding",
+        "snippet": "This work demonstrates a new capability in roadway control: Speed-adaptive, infrastructure-linked connected and automated vehicles. We develop and deploy a lightly modified vehicle that is able to dyn..."
+      },
+      {
+        "title": "Corporate Disruption in the Science of Machine Learning",
+        "source_url": "http://arxiv.org/abs/1612.04108v1",
+        "relevance": "ArXiv Grounding",
+        "snippet": "This MSc dissertation considers the effects of the current corporate interest on researchers in the field of machine learning. Situated within the field's cyclical history of academic, public and corp..."
+      },
+      {
+        "title": "Scaling the Kalman filter for large-scale traffic estimation",
+        "source_url": "http://arxiv.org/abs/1608.00917v2",
+        "relevance": "ArXiv Grounding",
+        "snippet": "This work introduces a scalable filtering algorithm for multi-agent traffic estimation. Large-scale networks are spatially partitioned into overlapping road sections. The traffic dynamics of each sect..."
+      }
+    ],
+    "raw_llm_comparison": "Standard answer for 'oribtal stability of work': Yes, binary stars have stable planetary orbits if the planet is close enough to one star or far enough from both."
   }
 ]
