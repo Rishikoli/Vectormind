@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+google-genai
+google-cloud-aiplatform
+google-cloud-bigquery
+pydantic
+python-dotenv
+pypdf
+arxiv
+numpy
+python-multipart

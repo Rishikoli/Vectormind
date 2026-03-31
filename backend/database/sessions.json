@@ -1,0 +1,47 @@
+[
+  {
+    "session_id": "s1",
+    "query": "Orbital stability of binary star systems",
+    "assumptions": [
+      { "id": "a1", "text": "Newtonian gravity applies", "category": "Physics" },
+      { "id": "a2", "text": "Circular orbits for primaries", "category": "Mathematics" }
+    ],
+    "final_answer": "Planetary orbits are stable within the critical radius $r_c$..."
+  },
+  {
+    "session_id": "s2",
+    "query": "Quantum decoherence in superconducting qubits",
+    "assumptions": [
+      { "id": "a1", "text": "Newtonian gravity applies", "category": "Physics" },
+      { "id": "a3", "text": "Weak coupling to environment", "category": "Quantum" }
+    ],
+    "final_answer": "Decoherence time $T_2$ is limited by flux noise..."
+  },
+  {
+    "session_id": "s3",
+    "query": "Schwarzschild radius of a solar mass star",
+    "assumptions": [
+      { "id": "a1", "text": "Newtonian gravity applies", "category": "Physics" },
+      { "id": "a4", "text": "General Relativity corrections", "category": "Physics" }
+    ],
+    "final_answer": "$r_s = \\frac{2GM}{c^2} \\approx 3km$"
+  },
+  {
+    "session_id": "s4",
+    "query": "CRISPR-Cas9 gene editing precision in eukaryotic cells",
+    "assumptions": [
+      { "id": "a5", "text": "High guide RNA specificity", "category": "Biology" },
+      { "id": "a6", "text": "Minimal off-target effects", "category": "Biology" }
+    ],
+    "final_answer": "Precision is optimized by using high-fidelity Cas9 variants..."
+  },
+  {
+    "session_id": "s5",
+    "query": "Dark matter distribution in galactic halos",
+    "assumptions": [
+      { "id": "a1", "text": "Newtonian gravity applies", "category": "Physics" },
+      { "id": "a7", "text": "NFW profile for dark matter", "category": "Physics" }
+    ],
+    "final_answer": "The density profile follows $\rho(r) = \frac{\rho_0}{\frac{r}{R_s}(1+\frac{r}{R_s})^2}$"
+  }
+]
