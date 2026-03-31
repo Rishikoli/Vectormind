@@ -25,6 +25,8 @@ def verify_numerically(query: str, reasoning_steps: list) -> Dict[str, Any]:
     2. Use `numpy` if helpful.
     3. Print the results clearly with labels.
     4. Handle a specific example case (e.g., if checking binary stars, use Sirius A and B values).
+    5. If the verification involves a trend (e.g., force vs distance), generate a JSON block at the end of the output (after prints) like:
+       PLOT_DATA: [{"x": 1, "y": 10}, {"x": 2, "y": 5}, ...]
     
     Return ONLY the raw Python code. Do not include markdown formatting like ```python.
     """
@@ -47,11 +49,22 @@ def verify_numerically(query: str, reasoning_steps: list) -> Dict[str, Any]:
         result = subprocess.run(['python3', tmp_path], capture_output=True, text=True, timeout=5)
         os.unlink(tmp_path)
         
+        # Extract Plot Data if present
+        plot_data = []
+        if "PLOT_DATA:" in result.stdout:
+            try:
+                parts = result.stdout.split("PLOT_DATA:")
+                import json
+                plot_data = json.loads(parts[1].strip())
+            except:
+                pass
+
         return {
             "status": "success" if result.returncode == 0 else "error",
             "code": code,
             "stdout": result.stdout,
-            "stderr": result.stderr
+            "stderr": result.stderr,
+            "plot_data": plot_data
         }
     except Exception as e:
         return {"status": "error", "message": str(e), "code": code}

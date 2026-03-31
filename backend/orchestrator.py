@@ -6,6 +6,8 @@ from agents.reasoning_engine import generate_reasoning
 from agents.verification_engine import verify_reasoning
 from agents.refinement_engine import refine_answer
 from agents.code_sandbox import verify_numerically
+from agents.unit_auditor import audit_units
+from agents.scholar_synthesizer import synthesize_scholarship
 from grounding.bq_adapter import get_citations
 from grounding.scholar_search import search_arxiv
 from rag.vector_store import vector_store
@@ -47,26 +49,24 @@ class PipelineOrchestrator:
         
         # Step 3.5: Numerical Verification (Code Sandbox)
         num_verification_raw = verify_numerically(query, reasoning_chain)
-        from models.pipeline import NumericalVerification
+        from models.pipeline import NumericalVerification, UnitAudit
         num_verification = NumericalVerification(**num_verification_raw) if num_verification_raw.get("status") == "success" else None
+
+        # Step 3.6: Unit Consistency Audit (Dimensional Analysis)
+        unit_audit_raw = audit_units(query, reasoning_chain)
+        unit_audit = UnitAudit(**unit_audit_raw) if unit_audit_raw.get("status") != "Error" else None
 
         # Step 4: Refinement
         final_answer = refine_answer(query, verification, "additional tidal force analysis")
         
         # Step 5: Grounding (Live ArXiv Search)
-        citations = search_arxiv(query)
         
-        # Fallback to BQ or Mock if ArXiv is empty
-        if not citations:
-            citations = [
-                Citation(
-                    title="Orbital Stability in Binary Star Systems", 
-                    source_url="https://arxiv.org/abs/example", 
-                    relevance="Core Physics",
-                    snippet="Orbits within the Hill sphere are generally stable..."
-                )
-            ]
-        
+        # Step 5: Literature Synthesis
+        citations_dicts = [c.dict() if hasattr(c, "dict") else c for c in citations]
+        consensus_raw = synthesize_scholarship(query, citations_dicts)
+        from models.pipeline import LiteratureConsensus
+        lit_consensus = LiteratureConsensus(**consensus_raw) if consensus_raw.get("consensus") else None
+
         response = FinalVectorMindResponse(
             session_id=session_id,
             query=query,
@@ -74,6 +74,8 @@ class PipelineOrchestrator:
             reasoning_chain=reasoning_chain,
             verification=verification,
             numerical_verification=num_verification,
+            unit_audit=unit_audit,
+            literature_consensus=lit_consensus,
             refinement_feedback="Analysis complete. Logic verified.",
             final_answer=final_answer,
             citations=citations,

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Shield, Brain, CheckCircle, RefreshCcw, BookOpen, Activity, Zap, Terminal, Code, Download } from 'lucide-react';
+import { Search, Shield, Brain, CheckCircle, RefreshCcw, BookOpen, Activity, Zap, Terminal, Code, Download, Ruler } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
 import LogicMap from './components/LogicMap';
@@ -7,6 +7,7 @@ import LatexRenderer from './components/LatexRenderer';
 import DocumentUpload from './components/DocumentUpload';
 import SecondBrain from './components/SecondBrain';
 import VisualInput from './components/VisualInput';
+import ScientificChart from './components/ScientificChart';
 
 const App = () => {
   const [query, setQuery] = useState('');
@@ -237,6 +238,98 @@ const App = () => {
                       {results.numerical_verification.stdout && <div style={{ marginTop: '0.5rem' }}>{results.numerical_verification.stdout}</div>}
                       {results.numerical_verification.stderr && <div style={{ color: 'var(--error)', marginTop: '0.5rem' }}>{results.numerical_verification.stderr}</div>}
                       <div style={{ marginTop: '0.5rem', opacity: 0.5 }}>// EXECUTION COMPLETE</div>
+                    </div>
+
+                    {results.numerical_verification.plot_data && results.numerical_verification.plot_data.length > 0 && (
+                      <ScientificChart 
+                        data={results.numerical_verification.plot_data} 
+                        title="AUTOMATED NUMERICAL TREND" 
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {results.unit_audit && (
+                <div style={{ marginTop: '2.5rem' }}>
+                  <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-cyan)', fontSize: '0.9rem', marginBottom: '1rem' }}>
+                    <Ruler size={16} /> SCIENTIFIC UNIT AUDIT (DIMENSIONAL ANALYSIS)
+                  </h3>
+                  <div className="glass-panel" style={{ padding: '1.5rem', border: `1px solid ${results.unit_audit.status === 'Consistent' ? 'rgba(0, 255, 0, 0.2)' : 'rgba(255, 0, 0, 0.2)'}` }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                      <span style={{ fontSize: '0.75rem', opacity: 0.5, letterSpacing: '1px' }}>DIMENSIONAL CONSISTENCY STATUS: 
+                        <span style={{ color: results.unit_audit.status === 'Consistent' ? 'var(--success)' : 'var(--error)', marginLeft: '0.5rem' }}>
+                          {results.unit_audit.status.toUpperCase()}
+                        </span>
+                      </span>
+                    </div>
+
+                    <table style={{ width: '100%', fontSize: '0.8rem', borderCollapse: 'collapse' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', textAlign: 'left' }}>
+                          <th style={{ padding: '0.5rem' }}>FORMULA</th>
+                          <th style={{ padding: '0.5rem' }}>LHS DIM</th>
+                          <th style={{ padding: '0.5rem' }}>RHS DIM</th>
+                          <th style={{ padding: '0.5rem' }}>STATUS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {results.unit_audit.findings.map((f, i) => (
+                          <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                            <td style={{ padding: '0.5rem', color: 'var(--accent-blue)' }}>${f.formula}$</td>
+                            <td style={{ padding: '0.5rem', opacity: 0.8 }}>{f.lhs_dim}</td>
+                            <td style={{ padding: '0.5rem', opacity: 0.8 }}>{f.rhs_dim}</td>
+                            <td style={{ padding: '0.5rem' }}>
+                              {f.match ? 
+                                <span style={{ color: 'var(--success)' }}>VALID ✅</span> : 
+                                <span style={{ color: 'var(--error)' }}>MISMATCH ❌</span>
+                              }
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+
+                    {results.unit_audit.warnings.length > 0 && (
+                      <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(255,0,0,0.1)', borderRadius: '4px', borderLeft: '3px solid var(--error)' }}>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: 'var(--error)', marginBottom: '0.5rem' }}>AUDIT WARNINGS:</div>
+                        {results.unit_audit.warnings.map((w, i) => (
+                          <div key={i} style={{ fontSize: '0.75rem', opacity: 0.8 }}>• {w}</div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {results.literature_consensus && (
+                <div style={{ marginTop: '2.5rem' }}>
+                  <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-cyan)', fontSize: '0.9rem', marginBottom: '1rem' }}>
+                    <BookOpen size={16} /> SCIENTIFIC LITERATURE CONSENSUS
+                  </h3>
+                  <div className="glass-panel" style={{ padding: '1.5rem', background: 'rgba(0,50,0,0.1)' }}>
+                    <div style={{ fontSize: '0.85rem', lineHeight: '1.6', marginBottom: '1.5rem', color: 'var(--text-main)' }}>
+                      <strong style={{ marker: 'var(--accent-cyan)' }}>CONSENSUS: </strong>
+                      {results.literature_consensus.consensus}
+                    </div>
+                    
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: 'var(--accent-blue)', marginBottom: '0.7rem', letterSpacing: '1px' }}>POINTS OF DEBATE:</div>
+                        <ul style={{ paddingLeft: '1.2rem', margin: 0 }}>
+                          {results.literature_consensus.debates.map((d, i) => (
+                            <li key={i} style={{ fontSize: '0.75rem', opacity: 0.8, marginBottom: '0.4rem' }}>{d}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: 'var(--accent-cyan)', marginBottom: '0.7rem', letterSpacing: '1px' }}>RESEARCH GAPS:</div>
+                        <ul style={{ paddingLeft: '1.2rem', margin: 0 }}>
+                          {results.literature_consensus.gaps.map((g, i) => (
+                            <li key={i} style={{ fontSize: '0.75rem', opacity: 0.8, marginBottom: '0.4rem' }}>{g}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   </div>
                 </div>

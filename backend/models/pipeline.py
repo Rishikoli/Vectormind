@@ -28,6 +28,23 @@ class NumericalVerification(BaseModel):
     code: str
     stdout: str
     stderr: str
+    plot_data: Optional[List[Dict[str, Any]]] = None
+
+class UnitFinding(BaseModel):
+    formula: str
+    lhs_dim: str
+    rhs_dim: str
+    match: bool
+
+class UnitAudit(BaseModel):
+    status: str
+    findings: List[UnitFinding]
+    warnings: List[str]
+
+class LiteratureConsensus(BaseModel):
+    consensus: str
+    debates: List[str]
+    gaps: List[str]
 
 class FinalVectorMindResponse(BaseModel):
     session_id: str
@@ -36,6 +53,8 @@ class FinalVectorMindResponse(BaseModel):
     reasoning_chain: List[ReasoningStep]
     verification: VerificationReport
     numerical_verification: Optional[NumericalVerification] = None
+    unit_audit: Optional[UnitAudit] = None
+    literature_consensus: Optional[LiteratureConsensus] = None
     refinement_feedback: str
     final_answer: str
     citations: List[Citation]
