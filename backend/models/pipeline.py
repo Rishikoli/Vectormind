@@ -23,11 +23,11 @@ class VerificationReport(BaseModel):
     confidence_score: float = Field(..., ge=0.0, le=1.0)
     trust_index: str  # Low, Medium, High
 
-class Citation(BaseModel):
-    title: str
-    source_url: Optional[str] = None
-    relevance: str
-    snippet: Optional[str] = None
+class NumericalVerification(BaseModel):
+    status: str
+    code: str
+    stdout: str
+    stderr: str
 
 class FinalVectorMindResponse(BaseModel):
     session_id: str
@@ -35,6 +35,7 @@ class FinalVectorMindResponse(BaseModel):
     assumptions: List[Assumption]
     reasoning_chain: List[ReasoningStep]
     verification: VerificationReport
+    numerical_verification: Optional[NumericalVerification] = None
     refinement_feedback: str
     final_answer: str
     citations: List[Citation]

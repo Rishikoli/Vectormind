@@ -9,3 +9,4 @@ pypdf
 arxiv
 numpy
 python-multipart
+reportlab

@@ -5,6 +5,7 @@ from agents.assumption_extractor import extract_assumptions
 from agents.reasoning_engine import generate_reasoning
 from agents.verification_engine import verify_reasoning
 from agents.refinement_engine import refine_answer
+from agents.code_sandbox import verify_numerically
 from grounding.bq_adapter import get_citations
 from grounding.scholar_search import search_arxiv
 from rag.vector_store import vector_store
@@ -14,7 +15,7 @@ class PipelineOrchestrator:
     def __init__(self):
         self.sessions = {}
 
-    async def run_pipeline(self, query: str, assumptions_override: Optional[Dict[str, str]] = None) -> FinalVectorMindResponse:
+    async def run_pipeline(self, query: str, assumptions_override: Optional[Dict[str, str]] = None, image_content: Optional[str] = None) -> FinalVectorMindResponse:
         session_id = str(uuid.uuid4())
         
         # Step 0: Raw LLM Response (Simulated)
@@ -29,8 +30,8 @@ class PipelineOrchestrator:
         if context_text:
             enriched_query = f"Based on the following document context:\n{context_text}\n\nUser Question: {query}"
 
-        # Step 1: Assumption Extraction
-        extracted_assumptions = extract_assumptions(enriched_query)
+        # Step 1: Assumption Extraction (Multimodal)
+        extracted_assumptions = extract_assumptions(enriched_query, image_data=image_content)
         
         # Handle overrides for Counter-factual Analysis
         if assumptions_override:
@@ -41,9 +42,14 @@ class PipelineOrchestrator:
         # Step 2: Reasoning Generation
         reasoning_chain = generate_reasoning(query, extracted_assumptions)
         
-        # Step 3: Verification
+        # Step 3: Verification (Logic)
         verification = verify_reasoning(query, reasoning_chain)
         
+        # Step 3.5: Numerical Verification (Code Sandbox)
+        num_verification_raw = verify_numerically(query, reasoning_chain)
+        from models.pipeline import NumericalVerification
+        num_verification = NumericalVerification(**num_verification_raw) if num_verification_raw.get("status") == "success" else None
+
         # Step 4: Refinement
         final_answer = refine_answer(query, verification, "additional tidal force analysis")
         
@@ -67,6 +73,7 @@ class PipelineOrchestrator:
             assumptions=extracted_assumptions,
             reasoning_chain=reasoning_chain,
             verification=verification,
+            numerical_verification=num_verification,
             refinement_feedback="Analysis complete. Logic verified.",
             final_answer=final_answer,
             citations=citations,

@@ -11,26 +11,30 @@ def init_vertex():
         location = os.getenv("GOOGLE_CLOUD_REGION", "us-central1")
         vertexai.init(project=project_id, location=location)
 
-def call_gemini(prompt: str, model_name: str = None):
+def call_gemini(prompt: str, model_name: str = None, image_data: str = None, image_mime_type: str = "image/png"):
     """
-    Calls Gemini. Tries AI Studio (API Key) first via google-genai, falls back to Vertex AI.
+    Calls Gemini. Supports Multimodal (Text + Image) inputs.
     """
     if not model_name:
-        model_name = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+        model_name = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     
-    # Normalizing model name for google-genai (ensure it doesn't have duplicate models/ prefix)
-    genai_model = model_name
-    if not genai_model.startswith("models/"):
-        genai_model = f"models/{genai_model}"
-
     # Method 1: Google AI Studio (API Key) via new google-genai
     api_key = os.getenv("GOOGLE_API_KEY")
     if api_key and api_key != "your_api_key_here":
         try:
             client = genai.Client(api_key=api_key)
+            
+            contents = [prompt]
+            if image_data:
+                # Expecting base64 string for image_data
+                contents.append(genai.types.Part.from_bytes(
+                    data=image_data,
+                    mime_type=image_mime_type
+                ))
+
             response = client.models.generate_content(
-                model=model_name, # Native client often handles short name or full name
-                contents=prompt
+                model=model_name,
+                contents=contents
             )
             if response.text:
                 return response.text
@@ -39,10 +43,19 @@ def call_gemini(prompt: str, model_name: str = None):
 
     # Method 2: Vertex AI (GCP Auth)
     try:
-        # Vertex often needs the short name
+        from vertexai.generative_models import Part as VertexPart
         vertex_model_name = model_name.replace("models/", "")
         model = VertexModel(vertex_model_name)
-        response = model.generate_content(prompt)
+        
+        contents = [prompt]
+        if image_data:
+            import base64
+            contents.append(VertexPart.from_data(
+                data=base64.b64decode(image_data),
+                mime_type=image_mime_type
+            ))
+            
+        response = model.generate_content(contents)
         return response.text
     except Exception as e:
         print(f"DEBUG: Vertex AI Error for {model_name}: {e}")

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Shield, Brain, CheckCircle, RefreshCcw, BookOpen, Activity, Zap } from 'lucide-react';
+import { Search, Shield, Brain, CheckCircle, RefreshCcw, BookOpen, Activity, Zap, Terminal, Code, Download } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
 import LogicMap from './components/LogicMap';
 import LatexRenderer from './components/LatexRenderer';
 import DocumentUpload from './components/DocumentUpload';
 import SecondBrain from './components/SecondBrain';
+import VisualInput from './components/VisualInput';
 
 const App = () => {
   const [query, setQuery] = useState('');
@@ -14,6 +15,7 @@ const App = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [overrides, setOverrides] = useState({});
   const [showBrain, setShowBrain] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
 
   const handleAnalyze = async (customOverrides = null) => {
     if (!query) return;
@@ -27,13 +29,24 @@ const App = () => {
       const steps = [1, 2, 3, 4];
       for (const step of steps) {
         setActiveStep(step);
-        await new Promise(r => setTimeout(r, 800));
+        await new Promise(r => setTimeout(r, 600));
       }
 
-      const response = await axios.post('http://localhost:8000/analyze', { 
-        prompt: query,
-        assumptions_override: useOverrides 
-      });
+      let response;
+      if (selectedImage) {
+        const formData = new FormData();
+        formData.append('prompt', query);
+        formData.append('image', selectedImage);
+        // Note: overrides are usually not sent in visual mode for now for simplicity
+        response = await axios.post('http://localhost:8000/analyze-v', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+      } else {
+        response = await axios.post('http://localhost:8000/analyze', { 
+          prompt: query,
+          assumptions_override: useOverrides 
+        });
+      }
       setResults(response.data);
     } catch (error) {
       console.error("Analysis failed", error);
@@ -70,8 +83,12 @@ const App = () => {
       </header>
 
       <section className="input-section">
-        <DocumentUpload />
-        <div style={{ position: 'relative' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 300px) 1fr', gap: '1.5rem', alignItems: 'start' }}>
+          <div>
+            <DocumentUpload />
+            <VisualInput onImageSelect={setSelectedImage} selectedImage={selectedImage} />
+          </div>
+          <div style={{ position: 'relative' }}>
           <input 
             type="text" 
             placeholder="Enter scientific query (e.g., 'Orbital stability of binary stars')" 
@@ -88,6 +105,7 @@ const App = () => {
           >
             {isAnalyzing ? "ANALYZING..." : "ANALYZE"}
           </button>
+          </div>
         </div>
       </section>
 
@@ -133,8 +151,26 @@ const App = () => {
                 <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <CheckCircle color="var(--success)" /> Final Intelligence Report
                 </h2>
-                <div className={`trust-index trust-${results.verification.trust_index.toLowerCase()}`}>
-                  TRUST INDEX: {results.verification.trust_index} ({Math.round(results.verification.confidence_score * 100)}%)
+                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                  <button 
+                    className="glass-panel" 
+                    style={{ 
+                      fontSize: '0.75rem', 
+                      padding: '0.4rem 0.8rem', 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: '0.5rem',
+                      cursor: 'pointer',
+                      color: 'var(--accent-cyan)',
+                      border: '1px solid rgba(0, 255, 255, 0.2)'
+                    }}
+                    onClick={() => window.open(`http://localhost:8000/export-pdf/${results.session_id}`)}
+                  >
+                    <Download size={14} /> EXPORT PDF
+                  </button>
+                  <div className={`trust-index trust-${results.verification.trust_index.toLowerCase()}`}>
+                    TRUST INDEX: {results.verification.trust_index} ({Math.round(results.verification.confidence_score * 100)}%)
+                  </div>
                 </div>
               </div>
               
@@ -163,6 +199,48 @@ const App = () => {
                 </h3>
                 <LogicMap assumptions={results.assumptions} steps={results.reasoning_chain} />
               </div>
+
+              {results.numerical_verification && (
+                <div style={{ marginTop: '2.5rem' }}>
+                  <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--accent-cyan)', fontSize: '0.9rem', marginBottom: '1rem' }}>
+                    <Terminal size={16} /> NUMERICAL VERIFICATION (PYTHON SANDBOX)
+                  </h3>
+                  <div className="glass-panel" style={{ padding: '1.5rem', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                      <span style={{ fontSize: '0.75rem', opacity: 0.5, letterSpacing: '1px' }}>GENERATED VERIFICATION CODE</span>
+                      <Shield size={14} style={{ color: 'var(--success)', opacity: 0.8 }} />
+                    </div>
+                    <pre style={{ 
+                      fontSize: '0.8rem', 
+                      background: 'rgba(0,0,0,0.3)', 
+                      padding: '1rem', 
+                      borderRadius: '8px',
+                      overflowX: 'auto',
+                      border: '1px solid rgba(255,255,255,0.05)',
+                      color: 'var(--accent-blue)',
+                      marginBottom: '1.5rem'
+                    }}>
+                      <code>{results.numerical_verification.code}</code>
+                    </pre>
+                    
+                    <div style={{ fontSize: '0.75rem', opacity: 0.5, letterSpacing: '1px', marginBottom: '0.5rem' }}>SANDBOX EXECUTION LOGS</div>
+                    <div style={{ 
+                      fontSize: '0.8rem', 
+                      background: '#0a0a0a', 
+                      padding: '1rem', 
+                      borderRadius: '8px',
+                      fontFamily: 'monospace',
+                      borderLeft: '4px solid var(--accent-cyan)',
+                      color: '#00ff00'
+                    }}>
+                      <div>$ python3 verify.py</div>
+                      {results.numerical_verification.stdout && <div style={{ marginTop: '0.5rem' }}>{results.numerical_verification.stdout}</div>}
+                      {results.numerical_verification.stderr && <div style={{ color: 'var(--error)', marginTop: '0.5rem' }}>{results.numerical_verification.stderr}</div>}
+                      <div style={{ marginTop: '0.5rem', opacity: 0.5 }}>// EXECUTION COMPLETE</div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="glass-panel" style={{ padding: '1.5rem' }}>

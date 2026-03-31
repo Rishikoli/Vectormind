@@ -1,4 +1,5 @@
-from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Response
+from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional, Dict
@@ -10,6 +11,8 @@ from rag.vector_store import vector_store
 from orchestrator import orchestrator
 from models.pipeline import FinalVectorMindResponse
 from database.storage import list_sessions
+from utils.pdf_gen import generate_scientific_pdf
+import io
 
 # Load environment variables
 load_dotenv()
@@ -84,7 +87,64 @@ async def analyze_query(request: QueryRequest):
         )
         return response
     except Exception as e:
+        print(f"Analysis Error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/analyze-v", response_model=FinalVectorMindResponse)
+async def analyze_visual(
+    prompt: str = Form(...),
+    image: Optional[UploadFile] = File(None)
+):
+    """
+    Multimodal analysis endpoint (Text + Image).
+    """
+    try:
+        image_b64 = None
+        if image:
+            import base64
+            image_content = await image.read()
+            image_b64 = base64.b64encode(image_content).decode("utf-8")
+        
+        response = await orchestrator.run_pipeline(
+            query=prompt,
+            image_content=image_b64
+        )
+        return response
+    except Exception as e:
+        print(f"Visual Analysis Error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+@app.get("/export-pdf/{session_id}")
+async def export_pdf(session_id: str):
+    """
+    Generates and returns a scientific PDF report for a session.
+    """
+    # Try to get from orchestrator memory first
+    session_data = orchestrator.sessions.get(session_id)
+    
+    # Fallback: find it in local sessions
+    if not session_data:
+        all_sessions = list_sessions()
+        for s in all_sessions:
+            if s.get("session_id") == session_id:
+                session_data = s
+                break
+    
+    if not session_data:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    # If it's a pydantic model, convert to dict
+    if hasattr(session_data, "dict"):
+        data_dict = session_data.dict()
+    else:
+        data_dict = session_data
+
+    pdf_bytes = generate_scientific_pdf(data_dict)
+    
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=VectorMind_Report_{session_id}.pdf"}
+    )
 
 if __name__ == "__main__":
     import uvicorn
